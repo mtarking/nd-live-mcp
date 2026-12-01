@@ -21,6 +21,7 @@ Reuses the read-only `nd` client and the same ND_* env vars as the MCP server.
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -142,8 +143,26 @@ def build_include(name: str, fields: list, includes: dict) -> None:
     includes[name] = lines
 
 
-def main() -> int:
-    sel = json.loads((SCRIPTS / "json_encoded_params_policy_device.json").read_text())
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=SCRIPTS / "json_encoded_params_policy_device.json",
+        help="Policy/device subset JSON (see select_policy_device.py).",
+    )
+    parser.add_argument("--out", type=Path, default=OUT, help="Proposal YAML to write.")
+    parser.add_argument(
+        "--nested-out",
+        type=Path,
+        help="Also dump the nested field tree (policy_device_nested.json format).",
+    )
+    args = parser.parse_args(argv)
+    out: Path = args.out
+
+    sel = json.loads(args.input.read_text())
     names = [r["name"] for r in sel]
 
     templates = []
@@ -230,11 +249,15 @@ def main() -> int:
             inc_lines.append(f"  {fld}: {val}")
         inc_lines.append("")
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(header + root_lines + body + inc_lines) + "\n", encoding="utf-8")
-    _verify_schema(OUT)
-    print(f"Wrote proposal -> {OUT}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(header + root_lines + body + inc_lines) + "\n", encoding="utf-8")
+    _verify_schema(out)
+    print(f"Wrote proposal -> {out}")
     print(f"Templates: {len(templates)}  include defs: {len(includes)}")
+    if args.nested_out:
+        nested = [{"name": t["name"], "params": t["params"]} for t in templates]
+        args.nested_out.write_text(json.dumps(nested, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote nested field tree -> {args.nested_out}")
     return 0
 
 

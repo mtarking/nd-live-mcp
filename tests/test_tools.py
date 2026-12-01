@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import httpx
+
+from nd import NdClient
 from nd.tools import fabrics, interfaces, networks, switches, templates, vrfs
 
 
@@ -82,3 +85,19 @@ def test_get_template_detail(client) -> None:
     out = templates.get_template(client, "int_access_host")
     assert "templateType" in out
     assert "parameters" in out
+
+
+def test_list_templates_name_filter_is_lucene(config) -> None:
+    seen: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/login"):
+            return httpx.Response(200, json={"jwttoken": "t"})
+        seen.append(request.url.params.get("filter"))
+        return httpx.Response(200, json={"templates": None})
+
+    with NdClient(config, transport=httpx.MockTransport(handler)) as c:
+        templates.list_templates(c, name_filter="acl")
+        templates.list_templates(c, name_filter="name:ip_acl")
+
+    assert seen == ["name:*acl*", "name:ip_acl"]

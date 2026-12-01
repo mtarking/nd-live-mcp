@@ -32,9 +32,25 @@ ND v4.2.1.
 
 | Script | Role |
 | --- | --- |
+| `snapshot_templates.py` | Live, read-only: saves every template of a type/subtype (default policy/device) — API detail JSON plus raw `.template` content — so the generators below run offline. |
 | `find_json_encoded_params.py` | Enumerates the template library and flags composite parameters. Produces the report `.md`/`.json`. |
-| `gen_policy_device_model.py` | Generates the Yamale proposal from live ND (API metadata + DSL fallback). |
-| `nd_template_dsl.py` | Minimal parser for the ND template `content` DSL. Recovers nested struct fields the API metadata does not expand. |
+| `select_policy_device.py` | Offline: selects the `POLICY`/`DEVICE` subset of a scan report (input for the generator). |
+| `gen_policy_device_model.py` | Earlier, unfiltered discovery proposal from live ND (API metadata + DSL fallback). Not the NaC VXLAN runtime schema producer; use `gen_policy_json_params_registry.py` for the 4.3.1 schema. |
+| `nd_template_dsl.py` | Minimal parser for the ND template `content` DSL. Recovers nested struct fields the API metadata does not expand, with their annotations and properties. |
+| `template_meta.py` | Library: merges API metadata and DSL into documented parameter trees; evaluates ND `IsMandatory`/`IsShow` conditions; checks values against ND constraints. |
+| `nac_vxlan_scope.py` | Library: which policy/device templates NaC VXLAN covers. Templates supported only on `ios-xe`/`ios-xr`, listing `n7k`/`vdc`, matching a name rule (prefixes `ios_xe`, `ios_xr_`, `ipfm_`, `nexus_cloud`, `nfm_`, `sonic_`, `temp_`; suffix `_internal`; containing `_ipfm_`; `import_type`, `interface_top`), or without a user-settable parameter unless they list `all` or `n9k`, are left out of the registry, the HTML reference and drift-report candidates. |
+| `gen_offline_template_model.py` | Offline counterpart: models local `.template` files (no ND). |
+| `gen_policy_json_params_registry.py` | Offline: generates the encoding-only registry, `policy_json_params_schema.yml`, and an identical snapshot schema copy, preserving canonical field names. Native Yamale handles types, choices, requiredness, ranges, lengths and patterns; `desc`/`nd_type` metadata supports the rule 550 adapter. |
+| `diff_policy_json_params.py` | Offline: Markdown change report against an older registry, reading new validation metadata from the sibling Yamale schema so moved metadata is not reported as removed support. |
+| `catalog_excluded_templates.py` | Offline: Markdown catalog and shared exclusion-row data, one section per individual rule with overlapping matches. The HTML generator consumes the same data and rewrites both catalogs on every run. |
+| `compare_policy_json_params.py` | Diffs encoding mappings and the complete generated schema against live ND types, choices, mandatory flags, ranges, lengths and patterns, including nested fields. `--snapshot` is offline; drift/uncovered candidates return nonzero. |
+| `scaffold_policy_json_params_docs.py` | Offline: adds a starter description and a constraint-valid example to `policy_json_params_docs/templates.yml` for each new registry template. |
+| `gen_policy_json_params_html.py` | Renders JSON params (collapsible + full view), the standalone policy/device reference, and the standalone `excluded-templates.html` catalog using shared styles. Validates all examples and rewrites the Markdown exclusions (`--catalog`) from the same rules. |
+
+Per-release outputs and the exact commands live in `nd-native-templates-to-nac/<release>/README.md`
+(e.g. `4.3.1/`). The HTML reference is described in that repository's root README.
+Install script/test dependencies with `.venv/bin/python -m pip install '.[dev]'` from
+`nd-live-mcp/`; this includes PyYAML and Yamale.
 
 ---
 

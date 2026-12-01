@@ -8,10 +8,36 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 
 class ConfigError(RuntimeError):
     """Raised when required configuration is missing or invalid."""
+
+
+def load_env_file(path: str | os.PathLike[str]) -> bool:
+    """Load KEY=VALUE lines from a local, uncommitted `.env` into os.environ.
+
+    Variables already present in the environment take precedence, so an MCP
+    client's `env` block or the shell can still override individual settings.
+    Values are taken verbatim (no inline-comment stripping) so passwords may
+    contain `#`. Returns True when the file exists.
+    """
+    env_path = Path(path)
+    if not env_path.is_file():
+        return False
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip().removeprefix("export ").strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        if key:
+            os.environ.setdefault(key, value)
+    return True
 
 
 def _env_bool(name: str, default: bool) -> bool:

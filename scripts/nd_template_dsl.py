@@ -68,6 +68,46 @@ def _valid_values(block: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def _annotations(annotation: str) -> dict[str, str]:
+    """Parse `@(Key=value, Key="quoted, value", ...)` into a dict (quotes removed)."""
+    body = annotation[2:-1] if annotation.startswith("@(") else ""
+    out: dict[str, str] = {}
+    key, buf, in_str, i = None, [], False, 0
+    while i <= len(body):
+        ch = body[i] if i < len(body) else ","
+        if in_str:
+            if ch == "\\" and i + 1 < len(body):
+                buf.append(body[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            else:
+                buf.append(ch)
+        elif ch == '"':
+            in_str = True
+        elif ch == "=" and key is None:
+            key, buf = "".join(buf).strip(), []
+        elif ch == ",":
+            if key:
+                out[key] = "".join(buf).strip()
+            key, buf = None, []
+        else:
+            buf.append(ch)
+        i += 1
+    return out
+
+
+def _meta(block: str) -> dict[str, str]:
+    """Parse a `{ key=value; ... }` property block (defaultValue, min, regularExpr, ...)."""
+    out: dict[str, str] = {}
+    for part in block.split(";"):
+        if "=" in part:
+            key, _, value = part.partition("=")
+            out[key.strip()] = value.strip()
+    return out
+
+
 def parse_fields(text: str, start: int, end: int) -> tuple[list[dict], int]:
     """Parse field declarations in text[start:end]; stop at an unmatched '}'.
 
@@ -115,6 +155,8 @@ def parse_fields(text: str, start: int, end: int) -> tuple[list[dict], int]:
                 "mandatory": _mandatory(pending_annotation),
                 "valid": None,
                 "fields": inner,
+                "annotations": _annotations(pending_annotation),
+                "meta": {},
             })
             pending_annotation = ""
             i = rest_end + 1
@@ -132,6 +174,8 @@ def parse_fields(text: str, start: int, end: int) -> tuple[list[dict], int]:
                 "type": "enum",
                 "mandatory": _mandatory(pending_annotation),
                 "valid": _valid_values(block),
+                "annotations": _annotations(pending_annotation),
+                "meta": _meta(block),
             })
             pending_annotation = ""
             i = rest_end + 1
@@ -149,8 +193,10 @@ def parse_fields(text: str, start: int, end: int) -> tuple[list[dict], int]:
             continue
         name = var.group(0)
         nxt = _skip_ws(text, var.end())
+        block = ""
         if nxt < end and text[nxt] == "{":
             close = _find_matching(text, nxt, "{", "}")
+            block = text[nxt + 1 : close]
             rest_end = text.index(";", close + 1)
         else:
             rest_end = text.index(";", var.end())
@@ -159,6 +205,8 @@ def parse_fields(text: str, start: int, end: int) -> tuple[list[dict], int]:
             "type": ptype,
             "mandatory": _mandatory(pending_annotation),
             "valid": None,
+            "annotations": _annotations(pending_annotation),
+            "meta": _meta(block),
         })
         pending_annotation = ""
         i = rest_end + 1

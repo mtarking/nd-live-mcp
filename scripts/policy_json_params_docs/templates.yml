@@ -1,0 +1,998 @@
+# Per-template prose for gen_policy_json_params_html.py, keyed by NDFC template_name.
+# `description` is plain text; `example` is the illustrative host_vars YAML shown on the page.
+# Examples are validated against the registry with roles/validate rule 550 at generation time.
+
+aaa_tacacs_enhanced:
+  description: "TACACS+ AAA server list with per-server shared secrets."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: TACACS-SERVERS
+            template_name: aaa_tacacs_enhanced
+            template_vars:
+              AAA_GROUP: TACACS-SERVERS
+              SRC_INTF: mgmt0
+              TACACS_SERVERS:
+                - aaa_server: 10.1.1.10
+                  aaa_secret: "{{ tacacs_secret }}"
+                - aaa_server: 10.1.1.11
+                  aaa_secret: "{{ tacacs_secret }}"
+
+AI_Fabric_QOS_Classification_Custom:
+  description: "Custom QoS Classification using cos/dscp and Marking in qos-groups"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: AI-FABRIC-QOS-CLASSIFICATION-CUSTOM
+            template_name: AI_Fabric_QOS_Classification_Custom
+            template_vars:
+              POLICY_MAP_NAME: POLICY-MAP-1
+              QOSDATA:
+                - class_map_label1: CLASS-MAP-LABEL1-1
+                  match_type: dscp
+                  match_values: MATCH-VALUES-1
+                  qos_group_label1_int: 1
+
+community_list:
+  description: "Create IP Community List"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: CL-TENANT-A
+            template_name: community_list
+            template_vars:
+              comListName: CL-TENANT-A
+              type: standard
+              standardCommunityListEntries:
+                - sequence_number: 10
+                  action: permit
+                  community_numbers: '65001:100'
+                - sequence_number: 20
+                  action: permit
+                  community_numbers: '65001:200'
+
+dc_border_gateway_inband_setup:
+  description: "Template to set up route exchange on DC VXLAN border gateway for campus fabric inband connectivity"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: DC-BORDER-GATEWAY-INBAND-SETUP
+            template_name: dc_border_gateway_inband_setup
+            template_vars:
+              moreNdDataSubnet:
+                - additional_nd_data_subnet: 10.1.1.0/24
+              dciIntfEntries:
+                - intf_ip_mask_len: 30
+
+dc_border_inband_setup:
+  description: "Template to set up route exchange between DC VXLAN border and external router for campus fabric inband connectivity"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: DC-BORDER-INBAND-SETUP
+            template_name: dc_border_inband_setup
+            template_vars:
+              moreNdDataSubnet:
+                - additional_nd_data_subnet: 10.1.1.0/24
+              edgeRouterEntries:
+                - edge_router_name: EDGE-ROUTER-1
+                  edge_router_bgp_as: '65001'
+                  edge_router_ip: 10.1.1.1
+
+Dynamic_Load_Balancing_CS:
+  description: "Dynamic Load Balancing (DLB) for the Nexus 9K Cloud scale platforms"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: DYNAMIC-LOAD-BALANCING-CS
+            template_name: Dynamic_Load_Balancing_CS
+            template_vars:
+              DLB_INTERFACES: DLB-INTERFACES-1
+              DLB_MODE: flowlet
+              FLOWLET_AGING: 500
+              DLB_MAC: 00cc.cccc.cccc
+              STATIC_PIN_LIST:
+                - src_port: '443'
+                  dst_port: '443'
+
+Dynamic_Load_Balancing_S1:
+  description: "Dynamic Load Balancing (DLB) for the Nexus 9K Silicon One platforms"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: DYNAMIC-LOAD-BALANCING-S1
+            template_name: Dynamic_Load_Balancing_S1
+            template_vars:
+              DLB_INTERFACES: DLB-INTERFACES-1
+              DLB_MODE: flowlet
+              FLOWLET_AGING: 256
+              STATIC_PIN_LIST:
+                - src_port: '443'
+                  dst_port: '443'
+              DECAY_FACTOR: 2
+
+errdisable_recovery:
+  description: "Error-disable recovery causes to enable on the switch."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: ERRDISABLE-RECOVERY
+            template_name: errdisable_recovery
+            template_vars:
+              RECOVERY_INTERVAL: 300
+              RECOVERY_CAUSES:
+                - cause: bpduguard
+                - cause: link-flap
+                - cause: udld
+                - cause: vpc-peerlink
+
+ERSPAN:
+  description: "Template to configure Encapsulated Remote Switched Port Analyzer (ERSPAN) configuration on Cisco NX-OS devices."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: ERSPAN-SESSION-2
+            template_name: ERSPAN
+            template_vars:
+              ERSPAN_TYPE: erspan-source
+              IP_VERSION: IPv4
+              ORIGIN_IP: 10.1.1.1
+              SESSION_ID: 2
+              ERSPAN_ID: 100
+              sources:
+                - source_type: interface
+                  source_value: Ethernet1/1
+                  direction_interface: both
+              DEST_IP: 192.0.2.10
+              VRF_NAME: default
+
+Ext_VRF_Lite_SVI:
+  description: "Creates SVI and eBGP peering for VRF Lite"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: EXT-VRF-LITE-SVI
+            template_name: Ext_VRF_Lite_SVI
+            template_vars:
+              BGP_NEIGHBOR_LIST:
+                - neighbor_ip: 10.1.1.1
+                  neighbor_ipv6: 2001:db8::1
+                  neighbor_asn: '65001'
+              MTU: 9216
+
+extended_community_list:
+  description: "IP Extended Community List"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: ECL-TENANT-A
+            template_name: extended_community_list
+            template_vars:
+              extCommunityListName: ECL-TENANT-A
+              type: standard
+              standardEntries:
+                - sequence_number: 10
+                  action: permit
+                  route_target_collection:
+                    - '65001:100'
+                    - '65001:200'
+
+feature_enable_enhanced:
+  description: "Configure one or more NX-OS features and optional iCAM scale monitoring"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: FEATURES
+            template_name: feature_enable_enhanced
+            template_vars:
+              FEATURES:
+                - feature_name: bgp
+                - feature_name: pim
+                - feature_name: interface-vlan
+                - feature_name: lacp
+
+hardware_access_list_enhanced:
+  description: "Configure hardware access-list update, match, and TCAM options"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: TCAM-CARVING
+            template_name: hardware_access_list_enhanced
+            template_vars:
+              TCAM_REGION_ENTRIES:
+                - tcam_region_name: ing-racl
+                  tcam_region_mode: size
+                  tcam_region_size: 1536
+                - tcam_region_name: ing-l2-qos
+                  tcam_region_mode: size
+                  tcam_region_size: 256
+
+igp_redistribute_static:
+  description: "Template to configure redistribute static under OSPF/ISIS, with a custom route-map"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: IGP-REDISTRIBUTE-STATIC
+            template_name: igp_redistribute_static
+            template_vars:
+              VRF_NAME: default
+              ENTRY_LIST:
+                - seq_num: 10
+                  action: permit
+                  ip_mask: 10.1.1.0/24
+              ROUTE_MAP_ACTION: permit
+
+ip_acl:
+  description: "IPv4 access control list. Each ACE is authored as a typed mapping instead of an escaped JSON string."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: ACL-MGMT-IN
+            template_name: ip_acl
+            template_vars:
+              ACL_NAME: MGMT-IN
+              ACES:
+                - action: remark
+                  sequence_number: 10
+                  protocol: ip
+                  remark_comment: "Permit jump hosts only"
+                - action: permit
+                  sequence_number: 20
+                  protocol: tcp
+                  src_ip: 10.10.10.0/24
+                  src_port_action: none
+                  dest_ip: 0.0.0.0/0
+                  dest_port_action: equal-to
+                  dest_port: 22
+                  tcp_advanced_option: established
+                  log: true
+                - action: permit
+                  sequence_number: 30
+                  protocol: udp
+                  src_ip: 10.10.20.0/24
+                  src_port_action: none
+                  dest_ip: any
+                  dest_port_action: port-range
+                  dest_port_range_start: 161
+                  dest_port_range_end: 162
+                - action: deny
+                  sequence_number: 100
+                  protocol: ip
+                  src_ip: any
+                  dest_ip: any
+                  log: true
+
+ip_as_path_access_list:
+  description: "BGP AS-path access list entries (sequence, action, regex)."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: ASPATH-TRANSIT-DENY
+            template_name: ip_as_path_access_list
+            template_vars:
+              AS_PATH_ACCESS_LIST_NAME: TRANSIT-DENY
+              AS_PATH_ENTRIES:
+                - sequence_number: 10
+                  action: deny
+                  as_path_regex: "_65100_"
+                - sequence_number: 20
+                  action: permit
+                  as_path_regex: ".*"
+
+ip_pim_enhanced:
+  description: "Configure global IPv4 PIM logging, static RP, and SSM range policy options"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: PIM-STATIC-RP
+            template_name: ip_pim_enhanced
+            template_vars:
+              RP_ENTRIES:
+                - rp_address: 10.254.254.1
+                  rp_policy_type: group-list
+                  group_list_prefix: 239.1.1.0/25
+
+ipv4_prefix_list:
+  description: "Create IPv4 prefix-list"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: PL-TENANT-A
+            template_name: ipv4_prefix_list
+            template_vars:
+              PREFIX_LIST_NAME: PL-TENANT-A
+              ENTRY_LIST:
+                - seq_num: 10
+                  action: permit
+                  ip_mask: 10.1.0.0/16
+                - seq_num: 20
+                  action: deny
+                  ip_mask: 0.0.0.0/0
+
+ipv6_acl:
+  description: "Template to configure an IPv6 Access-list (ACL)"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: ACL-MGMT-IN-V6
+            template_name: ipv6_acl
+            template_vars:
+              ACL_NAME: MGMT-IN-V6
+              ACES:
+                - action: permit
+                  sequence_number: 10
+                  protocol: tcp
+                  src_ip: 2001:db8:10::/64
+                  src_port_action: none
+                  dest_ip: any
+                  dest_port_action: equal-to
+                  dest_port: 22
+                - action: deny
+                  sequence_number: 100
+                  protocol: ipv6
+                  src_ip: any
+                  dest_ip: any
+
+ipv6_prefix_list:
+  description: "Create IPv6 prefix-list"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: PL-TENANT-A-V6
+            template_name: ipv6_prefix_list
+            template_vars:
+              PREFIX_LIST_NAME: PL-TENANT-A-V6
+              ENTRY_LIST:
+                - seq_num: 10
+                  action: permit
+                  ip_mask: 2001:db8:1::/48
+
+keychain_enhanced:
+  description: "Template to configure key chain with multiple keys"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: KEYCHAIN-OSPF
+            template_name: keychain_enhanced
+            template_vars:
+              keyChainName: OSPF-KEYS
+              keys:
+                - key_id: 1
+                  key_type: '7'
+                  key_string: "{{ ospf_key_string }}"
+                  crypto_algorithm: hmac-sha-256
+
+lan_ptp_telemetry:
+  description: "Jython Template for PTP Telemetry in LAN Classic"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: LAN-PTP-TELEMETRY
+            template_name: lan_ptp_telemetry
+            template_vars:
+              NXAPI_VRF: management
+              TELEM_RCVR_IP_LIST:
+                - 10.1.1.1
+                - 10.1.1.2
+              TELEM_INTERVAL: 30
+              TELEM_STATS_INTERVAL: 60
+
+lan_ptp_telemetry_config:
+  description: "CLI Template for PTP Telemetry in LAN Classic"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: LAN-PTP-TELEMETRY-CONFIG
+            template_name: lan_ptp_telemetry_config
+            template_vars:
+              NXAPI_VRF: management
+              TELEM_RCVR_IP_LIST:
+                - 10.1.1.1
+                - 10.1.1.2
+              TM_INTERVAL: 30000
+              TM_STATS_INTERVAL: 60000
+
+line_vty:
+  description: "VTY line access-class bindings for IPv4 and IPv6, inbound and outbound."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: LINE-VTY-HARDENING
+            template_name: line_vty
+            template_vars:
+              EXEC_TIMEOUT: 10
+              SESSION_LIMIT: 16
+              VTY_ACCESS_CLASSES:
+                - ip_version: ip
+                  acl_name: MGMT-IN
+                  direction: in
+                - ip_version: ipv6
+                  acl_name: MGMT-IN-V6
+                  direction: in
+
+logging_enhanced:
+  description: "Per-facility syslog severity levels and remote syslog servers."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: LOGGING
+            template_name: logging_enhanced
+            template_vars:
+              LOGGING_LEVELS:
+                - facility: bgp
+                  level: '5'
+                - facility: spanning-tree
+                  level: '6'
+                - facility: lacp
+                  level: '4'
+              LOGGING_SERVERS:
+                - server: 10.1.1.50
+                  severity: '6'
+                  use_vrf: management
+                - server: 10.1.1.51
+                  port: 6514
+                  use_vrf: management
+                  facility: local6
+
+ngoam_enhanced:
+  description: "NGOAM (VXLAN OAM) profiles and the flow definitions attached to each profile."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: NGOAM-PROFILES
+            template_name: ngoam_enhanced
+            template_vars:
+              NGOAM_PROFILES:
+                - profile_id: 1
+                  description: "Tenant-A path trace"
+                  hop_count: 8
+                  oam_channel: '2'
+                  egress_interface: Ethernet1/1
+                  sport_range: 12345-12346
+                  payload_pad: '0x2'
+              NGOAM_PROFILE_FLOWS:
+                - profile_id: 1
+                  flow_dot1q: 100
+                  flow_ipv4_source: 10.1.1.1
+                  flow_ipv4_destination: 10.2.2.2
+                  flow_port_source: 12345
+                  flow_port_destination: 3503
+                  flow_protocol: 17
+                  flow_source_interface: Vlan100
+
+ntp_enhanced:
+  description: "NTP authentication keys, trusted keys, servers and peers."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: NTP-CONFIG
+            template_name: ntp_enhanced
+            template_vars:
+              NTP_AUTHENTICATION_KEYS:
+                - key_id: 10
+                  algorithm: md5
+                  key: "{{ ntp_key_10 }}"
+                  key_type: '7'
+              NTP_TRUSTED_KEYS:
+                - key_id: 10
+              NTP_SERVERS:
+                - address: 10.1.1.20
+                  vrf: management
+                  key_id: 10
+                  minpoll: 4
+                  maxpoll: 10
+                  prefer: 'true'
+                - address: 10.1.1.21
+                  vrf: management
+                  key_id: 10
+              NTP_PEERS:
+                - address: 10.1.1.22
+                  vrf: management
+
+qos_class_map_enhanced:
+  description: "QoS class-maps and their match criteria."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: QOS-CLASS-MAPS
+            template_name: qos_class_map_enhanced
+            template_vars:
+              QOS_CLASS_MAPS:
+                - class_map_name: CM-VOICE
+                  match_mode: match-any
+                  description: "Voice bearer traffic"
+                - class_map_name: CM-STORAGE
+                  match_mode: match-all
+              QOS_CLASS_MAP_MATCHES:
+                - class_map_name: CM-VOICE
+                  match_type: dscp
+                  dscp_values: "ef"
+                - class_map_name: CM-VOICE
+                  match_type: cos
+                  cos_values: "5"
+                - class_map_name: CM-STORAGE
+                  match_type: protocol
+                  protocol: fcoe
+                - class_map_name: CM-STORAGE
+                  match_type: access-group
+                  access_group_name: STORAGE-ACL
+                  negate_match: false
+
+qos_policy_map_enhanced:
+  description: "QoS policy-maps, the classes they reference, and the set actions per class."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: QOS-POLICY-MAPS
+            template_name: qos_policy_map_enhanced
+            template_vars:
+              QOS_POLICY_MAPS:
+                - policy_map_name: PM-INGRESS-MARK
+                  description: "Ingress marking policy"
+              QOS_POLICY_MAP_CLASSES:
+                - policy_map_name: PM-INGRESS-MARK
+                  class_name: CM-VOICE
+                - policy_map_name: PM-INGRESS-MARK
+                  class_name: CM-STORAGE
+                  insert_before_class: CM-VOICE
+              QOS_POLICY_MAP_CLASS_ACTIONS:
+                - policy_map_name: PM-INGRESS-MARK
+                  class_name: CM-VOICE
+                  action_type: set-qos-group
+                  qos_group_value: 5
+                - policy_map_name: PM-INGRESS-MARK
+                  class_name: CM-STORAGE
+                  action_type: set-dscp
+                  dscp_value: af31
+
+queuing_policy_map_enhanced:
+  description: "Queuing policy-maps, system queuing classes, and the queuing actions (bandwidth, priority, WRED, AFD, shaping) per class."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: QUEUING-POLICY-MAP
+            template_name: queuing_policy_map_enhanced
+            template_vars:
+              QUEUING_POLICY_MAPS:
+                - policy_map_name: PM-EGRESS-QUEUING
+                  description: "8q egress queuing"
+              QUEUING_POLICY_MAP_CLASSES:
+                - policy_map_name: PM-EGRESS-QUEUING
+                  class_name: c-out-8q-q7
+                - policy_map_name: PM-EGRESS-QUEUING
+                  class_name: c-out-8q-q-default
+              QUEUING_POLICY_MAP_CLASS_ACTIONS:
+                - policy_map_name: PM-EGRESS-QUEUING
+                  class_name: c-out-8q-q7
+                  action_type: priority
+                  priority_mode: level
+                  priority_level: 1
+                - policy_map_name: PM-EGRESS-QUEUING
+                  class_name: c-out-8q-q-default
+                  action_type: bandwidth
+                  bandwidth_type: remaining-percent
+                  bandwidth_percent: 60
+                - policy_map_name: PM-EGRESS-QUEUING
+                  class_name: c-out-8q-q-default
+                  action_type: random-detect
+                  random_detect_mode: threshold
+                  random_detect_threshold_profile: mesh-optimized
+                  random_detect_threshold_ecn: true
+
+route_map_enhanced:
+  description: "Route-map entries with a nested structureArray of match/set rule entries."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: RM-EVPN-OUT
+            template_name: route_map_enhanced
+            template_vars:
+              Name: RM-EVPN-OUT
+              entries:
+                - action: permit
+                  sequence_number: 10
+                  route_map_description: "Tag and prefer tenant-A prefixes"
+                  rule_entries:
+                    - rule_type: RouteMapMatchIpv4PrefixList
+                      prefix_list_names:
+                        - PL-TENANT-A
+                        - PL-TENANT-A-SUMMARY
+                    - rule_type: RouteMapMatchCommunity
+                      community_list_names:
+                        - CL-TENANT-A
+                      exact_match: false
+                    - rule_type: RouteMapSetLocalPreference
+                      value: 200
+                    - rule_type: RouteMapSetCommunity
+                      community_numbers:
+                        - "65001:100"
+                        - "65001:200"
+                      additive: true
+                - action: permit
+                  sequence_number: 20
+                  rule_entries:
+                    - rule_type: RouteMapSetEvpnGatewayIp
+                      evpn_gateway_ip_option: use-nexthop
+
+router_bgp_enhanced:
+  description: "BGP address families, networks, aggregate addresses, redistributions, peer templates, peer-template address families and neighbors."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: BGP-OVERLAY
+            template_name: router_bgp_enhanced
+            template_vars:
+              BGP_AS: '65001'
+              BGP_ADDRESS_FAMILIES:
+                - address_family: l2vpn_evpn
+                  retain_route_target_all: true
+                  advertise_pip: true
+                - address_family: ipv4_unicast
+                  maximum_paths: 8
+                  maximum_paths_ibgp: 8
+              BGP_NETWORKS:
+                - address_family: ipv4_unicast
+                  prefix: 10.1.0.0/16
+              BGP_AGGREGATE_ADDRESSES:
+                - address_family: ipv4_unicast
+                  prefix: 10.0.0.0/8
+                  summary_only: true
+              BGP_REDISTRIBUTIONS:
+                - address_family: ipv4_unicast
+                  redistribute_source: direct
+                  route_map: RM-REDIST-DIRECT
+              BGP_PEER_TEMPLATES:
+                - template_type: peer
+                  template_name: OVERLAY-SPINE
+                  remote_as: '65001'
+                  update_source: loopback0
+                  description: "Overlay peering to spines"
+                  bfd_mode: singlehop
+              BGP_PEER_TEMPLATE_ADDRESS_FAMILIES:
+                - template_type: peer
+                  template_name: OVERLAY-SPINE
+                  address_family: l2vpn_evpn
+                  send_community_mode: both
+              BGP_NEIGHBORS:
+                - neighbor: 10.0.0.1
+                  inherit_template_type: peer
+                  inherit_template_name: OVERLAY-SPINE
+                  description: "spine1"
+                  enable_bfd: true
+                  enable_l2vpn_evpn_af: true
+                  l2vpn_evpn_send_community_mode: both
+
+router_ospf_enhanced:
+  description: "OSPF area definitions including NSSA options."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: OSPF-UNDERLAY
+            template_name: router_ospf_enhanced
+            template_vars:
+              OSPF_TAG: UNDERLAY
+              OSPF_AREAS:
+                - area_id: 0.0.0.0
+                  authentication_message_digest: true
+                - area_id: 0.0.0.10
+                  nssa: true
+                  nssa_suboption: no-summary
+                  default_cost: 100
+
+seed_switch:
+  description: "Mark a switch as the seed device for fabric discovery"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SEED-SWITCH
+            template_name: seed_switch
+            template_vars:
+              BOOTSTRAP_LIST:
+                - intf: Ethernet1/1
+                  ipv4: 10.1.1.1
+
+service_acl:
+  description: "IP ACL template for L4-L7 services"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SERVICE-ACL
+            template_name: service_acl
+            template_vars:
+              ACL_NAME: ACL-1
+              ACES:
+                - sequence_number: 10
+                  protocol: icmp
+                  src_ip: 10.1.1.1
+                  dest_ip: 10.1.1.1
+                  src_ipv6: 2001:db8::1
+                  dest_ipv6: 2001:db8::1
+
+service_epbr:
+  description: "Service chain policy template for L4-L7 services"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SERVICE-EPBR
+            template_name: service_epbr
+            template_vars:
+              DIRECTION: bidirectional
+              ACL_NAME: ACL-1
+              MATCH_ACTION: redirect
+              CHAINING:
+                - sequence_number: 10
+                  epbr_service_endpoint_name: EPBR-SERVICE-ENDPOINT-1
+                  fail_action: drop
+              HASHING_METHOD: src-ip
+
+sgm:
+  description: "Configure Security Group Mapping for micro-segmentation policy"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SGM
+            template_name: sgm
+            template_vars:
+              groups:
+                - group_id: 1
+                  group_name: GROUP-1
+                  ip_type: ipv4
+              contracts:
+                - sgt: 1
+                  dgt: 1
+                  policy_name: POLICY-1
+                  direction: bidir
+              classMaps:
+                - filter_name: FILTER-1
+                  match: MATCH-1
+              policies:
+                - policy_name: POLICY-1
+                  filter_name: FILTER-1
+
+sgm_switch:
+  description: "Configure Security Group Mapping on a specific switch"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SGM-SWITCH
+            template_name: sgm_switch
+            template_vars:
+              groups:
+                - group_id: 1
+                  group_name: GROUP-1
+                  ip_type: ipv4
+              associations:
+                - vrf_name: blue
+              tmp2: class
+              classMaps:
+                - filter_name: FILTER-1
+                  match: MATCH-1
+              policies:
+                - policy_name: POLICY-1
+                  filter_name: FILTER-1
+
+snmp_server_enhanced:
+  description: "SNMP source interfaces, hosts, users, enabled traps and contexts."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SNMP-SERVER
+            template_name: snmp_server_enhanced
+            template_vars:
+              SNMP_SOURCE_INTERFACES:
+                - notification_type: traps
+                  source_interface: loopback0
+              SNMP_HOSTS:
+                - host_ip: 10.1.1.60
+                  vrf: management
+                  notification_type: traps
+                  snmp_version: '3'
+                  snmpv3_security_level: priv
+                  community_or_username: nms-user
+                  udp_port: 162
+              SNMP_USERS:
+                - username: nms-user
+                  user_role: network-operator
+                  auth_algo: sha-256
+                  auth_password: "{{ snmp_auth }}"
+                  priv_protocol: aes-128
+                  priv_password: "{{ snmp_priv }}"
+                  enforce_priv: true
+                  ipv4_acl: MGMT-IN
+              SNMP_ENABLED_TRAPS:
+                - trap_suffix: "link linkDown"
+                - trap_suffix: "bgp Cisco-BGP4-MIB"
+              SNMP_CONTEXTS:
+                - context_name: tenant-a
+                  vrf_name: Tenant-A
+
+SPAN:
+  description: "Template to configure Ethernet Switched Port Analyzer (SPAN) configuration on Cisco NX-OS devices."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SPAN-SESSION-1
+            template_name: SPAN
+            template_vars:
+              SESSION_ID: 1
+              sources:
+                - source_type: interface
+                  source_value: Ethernet1/1
+                  direction_interface: both
+                - source_type: vlan
+                  source_value: '100'
+                  direction_interface: rx
+              DEST_VALUE: Ethernet1/48
+
+static_route_v4_v6:
+  description: "IPv4 and IPv6 static routes within a VRF."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: STATIC-ROUTES
+            template_name: static_route_v4_v6
+            template_vars:
+              vrfName: Tenant-A
+              staticRoutes:
+                - ip_version: IPv4
+                  ipv4_prefix: 0.0.0.0/0
+                  next_hop: 10.1.1.254
+                  next_hop_interface: Ethernet1/10
+                  route_preference: 10
+                  tag: 1000
+                  track_id: 5
+                - ip_version: IPv6
+                  ipv6_prefix: "::/0"
+                  next_hop: "2001:db8::254"
+                  next_hop_vrf: default
+
+switch_user_passphrase:
+  description: "Configure passphrase lifetime, warning time, and grace time for one or more local users"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: SWITCH-USER-PASSPHRASE
+            template_name: switch_user_passphrase
+            template_vars:
+              SWITCH_USER_PASSPHRASES:
+                - username: admin
+                  passphrase_lifetime: 99999
+                  passphrase_warntime: 14
+              PASSPHRASE_LIFETIME: 99999
+              PASSPHRASE_WARNTIME: 14
+
+TelemetrySensor_EF:
+  description: "Telemetry Template for Sensor Cfg/Uncfg"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: TELEMETRYSENSOR-EF
+            template_name: TelemetrySensor_EF
+            template_vars:
+              SNSRGRP: 500
+              DEPTH: unbounded
+              PATHCMDS:
+                - '{"ABC"}'
+                - '{"ABC"}-2'
+
+vlan_acl:
+  description: "VLAN access-map match clauses (IP, IPv6 or MAC ACL)."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: VACL-TENANT-A
+            template_name: vlan_acl
+            template_vars:
+              ACL_NAME: VACL-TENANT-A
+              SEQUENCE_NO: 10
+              ACL_ACTION: forward
+              matches:
+                - match_type: ip
+                  match_value: TENANT-A-IN
+                - match_type: mac
+                  match_value: TENANT-A-MAC
+
+vlan_igmp_snooping:
+  description: "Per-VLAN IGMP snooping mrouter interfaces, report-flood interfaces and static groups."
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: IGMP-SNOOPING-VLAN100
+            template_name: vlan_igmp_snooping
+            template_vars:
+              VLAN_ID: 100
+              MROUTER_INTERFACES:
+                - mrouter_interface: Ethernet1/1
+                - mrouter_interface: port-channel10
+              REPORT_FLOOD_INTERFACES:
+                - report_flood_interface: Ethernet1/2
+              STATIC_GROUPS:
+                - group_ip: 239.1.1.1
+                  group_interface: Ethernet1/3
+                - group_ip: 239.1.1.2
+                  group_interface: Ethernet1/3
+                  source_ip: 10.1.1.10
+
+vrf_context_enhanced:
+  description: "Configure VRF context description, VNI, RD, DNS, address families, route-targets, and import/export maps"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: VRF-BLUE-CONTEXT
+            template_name: vrf_context_enhanced
+            template_vars:
+              VRF_NAME: blue
+              NAME_SERVERS:
+                - name_server_addresses:
+                    - 10.1.1.53
+                    - 10.1.2.53
+                  use_vrf: management
+              ADDRESS_FAMILIES:
+                - address_family: ipv4_unicast
+              ROUTE_TARGETS:
+                - address_family: ipv4_unicast
+                  direction: both
+                  route_target: '65001:100'
+
+vrf_rt:
+  description: "Configure route targets for VRF import/export policies"
+  example: |
+    vxlan:
+      policy:
+        policies:
+          - name: VRF-BLUE-RT
+            template_name: vrf_rt
+            template_vars:
+              VRF_NAME: blue
+              IS_EVPN: true
+              RT_IMPORT:
+                - '65001:100'
+                - '65002:100'
+              RT_EXPORT:
+                - '65001:100'

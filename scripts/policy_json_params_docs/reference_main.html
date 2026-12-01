@@ -1,0 +1,191 @@
+  <p class="crumbs">Data Models<span>&rsaquo;</span>VXLAN<span>&rsaquo;</span>Policy<span>&rsaquo;</span>Templates</p>
+  <h1>Policy Device Templates</h1>
+  <p class="tagline">
+    The <code>policy</code> / <code>device</code> templates served by Nexus Dashboard
+    @@ND_VERSION@@ that NaC VXLAN covers &mdash; @@N_TEMPLATES@@ of @@N_TOTAL@@ templates,
+    covering @@N_PARAMS@@ parameters. Of these, @@N_STRUCTURED@@ templates include JSON-encoded
+    or CSV parameters that can be authored as native YAML lists; the others use scalar
+    <code>template_vars</code> values or have no user-settable parameters.
+    Use template names as <code>template_name</code> and parameter names as <code>template_vars</code> keys.
+  </p>
+  <div class="srcline">
+    <p>
+      <strong>Source:</strong> template definitions served by Nexus Dashboard @@ND_VERSION@@,
+      captured @@CAPTURED@@; structured encoding mappings from <code>resources/policy_json_params.yml</code>
+      and validation from <code>resources/policy_json_params_schema.yml</code>
+      (<code>@@REPO@@</code> @ <code>@@SOURCE_LABEL@@</code>).
+    </p>
+    <p>
+      <strong>Not listed:</strong> @@N_EXCLUDED@@ of the @@N_TOTAL@@ templates, which NaC VXLAN does
+      not cover. Each is counted under the first rule it matches:
+    </p>
+    <ul>@@SCOPE_ITEMS@@</ul>
+  </div>
+
+<h2 id="overview">Overview<a class="hlink" href="#overview">#</a></h2>
+<p>
+  Each section lists the parameters one policy template accepts. Set them under
+  <code>vxlan.policy.policies[].template_vars</code> using the exact NDFC names shown; scalar
+  values are passed to NDFC unchanged. Templates without parameters (feature and base
+  configuration templates, for example) take no <code>template_vars</code>.
+</p>
+<figure class="code"><figcaption>host_vars/&lt;fabric&gt;/vxlan.yaml</figcaption><pre><code>vxlan:
+  policy:
+    policies:
+      - name: LOGGING
+        template_name: logging_enhanced
+        template_vars:
+          LOGFILE_NAME: messages
+          LOGFILE_LEVEL: '5'</code></pre></figure>
+<div class="callout tip">
+  <p class="ct">Structured parameters</p>
+  <p>
+    Parameters tagged <span class="tag tag-struct">struct list</span> or
+    <span class="tag tag-csv">comma-separated</span> take a YAML list. Their snake_case fields,
+    encoding and an example follow the parameter table in the template's section &mdash; follow
+    the link in the <em>Type</em> column. <a href="#structured">Structured parameters</a> explains
+    how they are validated and encoded.
+  </p>
+</div>
+
+<h2 id="reading">Reading the tables<a class="hlink" href="#reading">#</a></h2>
+<div class="tablewrap"><table class="attr">
+<thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="c-name"><code>Parameter</code></td><td>NDFC parameter name, with ND's display name,
+    description and, when ND hides it otherwise, the condition under which it is shown.</td></tr>
+<tr><td class="c-name"><code>Type</code></td><td>ND parameter type. Structured input types and
+    nvPair encoding are explained below.</td></tr>
+<tr><td class="c-name"><code>Constraint</code></td><td>Allowed values, range, length or pattern
+    declared by ND. Rule 550 also validates supported structured input; other parameters and
+    conditional checks remain with NDFC.</td></tr>
+<tr><td class="c-name"><code>Default</code></td><td>Value the ND UI pre-fills.</td></tr>
+<tr><td class="c-name"><code>Mandatory</code></td><td><strong>Yes</strong>, <strong>No</strong> or
+    <strong>Conditional</strong> (required when the condition shown holds).</td></tr>
+</tbody></table></div>
+<div class="callout note">
+  <p class="ct">Internal parameters</p>
+  <p>
+    Parameters such as <code>SERIAL_NUMBER</code> are set by the controller. They are named at
+    the end of each section but not documented.
+  </p>
+</div>
+
+<h2 id="structured">Structured parameters<a class="hlink" href="#structured">#</a></h2>
+<p>
+  NDFC expects a <code>structureArray</code> parameter as a JSON-encoded string, and a
+  <code>string[]</code> or <code>ipAddress[]</code> parameter (route targets, telemetry receivers,
+  &hellip;) as a comma-separated string. The <em>policy JSON params</em> registry,
+  <code>resources/policy_json_params.yml</code> in <code>@@REPO@@</code>, lets you author both as
+  native, typed YAML lists inside <code>policy.policies[].template_vars</code> instead of
+  hand-escaped strings.
+</p>
+<p>
+  For each supported <code>template_name</code>, the registry declares which
+  <code>template_vars</code> keys are encoded, the fields each list entry may carry, and the exact
+  NDFC nvPair field each one maps to. The generated <code>resources/policy_json_params_schema.yml</code>
+  defines validation using Yamale. The template's
+  section documents them under <em>Structured template_vars</em>, with an example. At run time
+  the prepare plugin converts a list of entries into
+  <code>{"&lt;wrapper_key&gt;": [ { NDFC_FIELD: "value" } ]}</code>, JSON-encodes it, and
+  <code>ndfc_policy.j2</code> quotes it when the collection's version/SMU gate permits
+  JSON-string rendering; a list of values is joined with commas.
+</p>
+<ol class="steps">
+  <li>You author the parameter as a YAML list of mappings under <code>template_vars</code>,
+      using <strong>snake_case</strong> field names &mdash; or, for a comma-separated parameter,
+      as a YAML list of values.</li>
+  <li><code>roles/validate/files/rules/common/550_policy_json_params.py</code> runs Yamale with
+      the generated schema in strict mode. It checks field names, required values, types, choices,
+      numeric ranges, text lengths, patterns and IP/MAC formats. Null, a blank string or an empty
+      list in a known field means unset. Write integer and boolean fields without quotes.
+      Whole numbers in text fields and numeric/boolean choices are checked as the text ND receives,
+      without changing your model. Quote decimal text such as <code>"65000.10"</code> to preserve it.
+      Scalar <code>env_var_</code> placeholders bypass value constraints because substitution
+      occurs only at deploy time. Rule 550 handles this exemption; the published schema uses
+      direct scalar types, not placeholder-regex alternatives. Conditional requirements remain with ND.</li>
+  <li><code>plugins/action/common/prepare_plugins/prep_006_policy_json_params.py</code> maps each
+      snake_case field to its NDFC nvPair field and encodes the result. Scalar fields you omit are
+      emitted as an empty string (<code>""</code>) &mdash; not the ND default shown in the
+      tables &mdash; because NDFC expects the full field set. Known empty fields use the same
+      encoding as omission; nested structures/lists retain their empty containers.</li>
+</ol>
+<div class="callout tip">
+  <p class="ct">External files</p>
+  <p>
+    Variables may be authored inline under <code>template_vars</code> or in an external
+    <code>.yml</code>/<code>.yaml</code> file referenced with the NaC <code>filename</code>
+    convention. Both forms use rule 550 validation and <code>prep_006</code> encoding.
+    Inline input uses nac-yaml (YAML 1.2); external files use PyYAML (YAML 1.1).
+    Use <code>true</code>/<code>false</code> for booleans and quote literal text such as
+    <code>"yes"</code>/<code>"on"</code> in external files.
+  </p>
+</div>
+<div class="callout caution">
+  <p class="ct">Backward compatibility</p>
+  <p>
+    If you still supply a value as a raw, pre-encoded <em>string</em>, it is left untouched.
+    Only <em>list</em> values are encoded. Structured values receive stricter validation;
+    quoted integer/boolean fields must be changed to native YAML values.
+  </p>
+</div>
+<div class="callout caution">
+  <p class="ct">Runtime compatibility</p>
+  <p>
+    The collection requires Yamale 6.1.0 or newer for native dotted-MAC validation,
+    such as <code>0011.2233.4455</code>. Successful local validation does not verify deployment.
+    JSON-string rendering still depends on the existing ND version/SMU gate; its exact-SMU
+    compatibility issue remains separate and unresolved.
+  </p>
+</div>
+<p>Each entry in the <code>Type</code> column of a structured field table is one of:</p>
+<div class="tablewrap"><table class="attr">
+<thead><tr><th>Type</th><th>Meaning</th><th>Encoded as</th></tr></thead>
+<tbody>
+<tr><td class="c-name"><code>string</code>, <code>integer</code>, <code>boolean</code>, &hellip;</td>
+    <td>The ND parameter type is shown. Integer/long and boolean fields use native YAML numbers
+        and <code>true</code>/<code>false</code>, not quoted strings. Text may also be a whole number;
+        IP/MAC types are format-checked. Single-value fields never take a mapping or list.</td>
+    <td>Quoted string in the nvPair JSON (booleans as <code>"true"</code>/<code>"false"</code>).</td></tr>
+<tr><td class="c-name"><code>List</code> <span class="tag tag-list">JSON array</span></td>
+    <td>YAML list of scalars.</td><td>JSON array.</td></tr>
+<tr><td class="c-name"><code>List</code> <span class="tag tag-csv">comma-separated</span></td>
+    <td>YAML list of scalars for NDFC <code>string[]</code>/<code>ipAddress[]</code> parameters and
+        fields, which NDFC reads as CSV.</td>
+    <td>Comma-separated string, e.g. <code>"PL-A,PL-B"</code>.</td></tr>
+<tr><td class="c-name"><code>List[&lt;key&gt;]</code>
+    <span class="tag tag-nested">nested structureArray</span></td>
+    <td>YAML list of mappings nested inside a parent entry. Fields and mandatory rules recurse
+        exactly like the top level.</td>
+    <td>JSON-stringified nested structureArray (or inline JSON when
+        <code>stringify: false</code> is set in the registry).</td></tr>
+</tbody></table></div>
+<div class="callout note">
+  <p class="ct">Structured field tables</p>
+  <p>
+    Rule 550 uses Yamale to enforce explicit ND types, choices, ranges, lengths, patterns and
+    IP/MAC formats for structured input. It also distinguishes bare addresses from prefixes.
+    Descriptive requirements not expressed in that metadata, conditional requirements and
+    switch/interface existence still require ND validation.
+    <em>Default</em> is the value the ND UI pre-fills; NaC sends
+    <code>""</code> for an omitted scalar field, so set it explicitly when you rely on it.
+    <em>Mandatory</em> is <strong>Yes</strong> when rule 550 requires the field to have a value and
+    <strong>Conditional</strong> when NDFC requires it only under the condition shown.
+    <em>NDFC nvPair Field</em> is the name the value is sent under.
+  </p>
+</div>
+
+  <h2 id="templates">Templates<a class="hlink" href="#templates">#</a></h2>
+  <p>Templates are listed alphabetically; use the filter to find one.</p>
+
+  @@SECTIONS@@
+
+  <footer>
+    Generated from the policy/device template definitions of Nexus Dashboard @@ND_VERSION@@
+    (<code>@@ND_HOST@@</code>) captured @@CAPTURED@@ and from
+    <code>resources/policy_json_params.yml</code> and
+    <code>resources/policy_json_params_schema.yml</code> @@FOOTER_SOURCE@@.
+    Names, types, defaults, mandatory flags, constraints and descriptions originate from ND.
+    The registry supplies structured field names and NDFC nvPair mappings; the generated schema
+    defines validation. Examples are illustrative and pass rule 550 and the snapshot constraint checks.
+  </footer>

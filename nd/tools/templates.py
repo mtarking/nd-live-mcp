@@ -6,6 +6,18 @@ from ..client import NdClient
 from ..render import as_json, coerce_list, first, table
 
 
+def name_filter_expr(name_filter: str) -> str:
+    """Return the Lucene `filter` for /configTemplates.
+
+    ND 4.3 rejects a bare term ("Missing filter operator"), so a plain value is
+    treated as a substring match on the name; explicit Lucene passes through.
+    """
+    term = name_filter.strip()
+    if ":" in term:
+        return term
+    return f"name:*{term}*"
+
+
 def list_templates(
     client: NdClient,
     name_filter: str | None = None,
@@ -14,13 +26,14 @@ def list_templates(
 ) -> str:
     """List ND's embedded config templates.
 
-    - name_filter: server-side substring/name filter.
+    - name_filter: substring of the template name, or a raw Lucene filter
+      such as `name:ip_acl`.
     - template_type: e.g. exec, fabric, policy, profile, report, show.
     - max_results: cap the number returned (default 50).
     """
     params: dict[str, str | int] = {"max": max_results}
     if name_filter:
-        params["filter"] = name_filter
+        params["filter"] = name_filter_expr(name_filter)
     payload = client.manage_get("/configTemplates", params=params)
 
     records = coerce_list(payload, "templates")

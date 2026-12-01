@@ -6,7 +6,8 @@ interfaces, VRFs, networks, and the embedded template library.
 Run over stdio (default):
     uv run server.py
 
-Configuration is read from ND_* environment variables (see .env.example).
+Configuration is read from ND_* environment variables (see .env.example), with
+a gitignored `.env` next to this file filling any that are unset.
 All logging goes to STDERR — stdout is reserved for the MCP protocol.
 """
 
@@ -14,10 +15,12 @@ from __future__ import annotations
 
 import logging
 import sys
+from pathlib import Path
 
 from fastmcp import FastMCP
 
 from nd import ConfigError, NdClient, NdConfig, NdError
+from nd.config import load_env_file
 from nd.tools import (
     fabrics,
     interfaces,
@@ -30,6 +33,10 @@ from nd.tools import (
 
 logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 logger = logging.getLogger("nd-live")
+
+# Resolved next to this file so it works whatever cwd the MCP client launches with.
+if load_env_file(Path(__file__).resolve().parent / ".env"):
+    logger.info("Loaded ND_* settings from .env (existing environment wins)")
 
 mcp = FastMCP(
     name="nd-live",
@@ -171,7 +178,11 @@ def nd_list_templates(
     template_type: str | None = None,
     max_results: int = 50,
 ) -> str:
-    """List ND's embedded config templates (filter by name/type)."""
+    """List ND's embedded config templates.
+
+    name_filter is a substring of the template name (e.g. "acl") or a raw
+    Lucene filter (e.g. "name:ip_acl"); template_type filters client-side.
+    """
     return _run(
         templates.list_templates,
         name_filter=name_filter,

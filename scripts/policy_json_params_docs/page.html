@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en" >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@ &mdash; Network as Code</title>
+<meta name="description" content="@@META_DESC@@">
+<style>
+:root{
+  --bg:#ffffff; --bg-alt:#f6f7f9; --bg-code:#f2f4f7; --bg-sidebar:#fbfbfc;
+  --fg:#1c1e21; --fg-muted:#5b6470; --border:#e2e5e9; --border-strong:#cfd4da;
+  --accent:#00628f; --accent-soft:#e6f2f8; --accent-2:#0d7ea2;
+  --ok:#1b7f4e; --ok-bg:#e7f4ed; --neutral:#6b7480; --neutral-bg:#eef0f2;
+  --chip-bg:#eef1f4; --chip-fg:#2c3138;
+  --note:#00628f; --note-bg:#eff6fa;
+  --tip:#1b7f4e; --tip-bg:#edf7f1;
+  --caution:#9a6700; --caution-bg:#fdf6e3;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101418; --bg-alt:#171c22; --bg-code:#1a2027; --bg-sidebar:#0d1116;
+    --fg:#e6e9ed; --fg-muted:#9aa4b0; --border:#262d35; --border-strong:#39424c;
+    --accent:#6fc2e8; --accent-soft:#14242e; --accent-2:#8ed2f2;
+    --ok:#6ed79f; --ok-bg:#12291d; --neutral:#93a0ad; --neutral-bg:#1c2229;
+    --chip-bg:#1d242c; --chip-fg:#c3ccd6;
+    --note:#6fc2e8; --note-bg:#12222b;
+    --tip:#6ed79f; --tip-bg:#122419;
+    --caution:#e3b341; --caution-bg:#2a2313;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101418; --bg-alt:#171c22; --bg-code:#1a2027; --bg-sidebar:#0d1116;
+  --fg:#e6e9ed; --fg-muted:#9aa4b0; --border:#262d35; --border-strong:#39424c;
+  --accent:#6fc2e8; --accent-soft:#14242e; --accent-2:#8ed2f2;
+  --ok:#6ed79f; --ok-bg:#12291d; --neutral:#93a0ad; --neutral-bg:#1c2229;
+  --chip-bg:#1d242c; --chip-fg:#c3ccd6;
+  --note:#6fc2e8; --note-bg:#12222b;
+  --tip:#6ed79f; --tip-bg:#122419;
+  --caution:#e3b341; --caution-bg:#2a2313;
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:5rem}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--sans); font-size:16px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+code{font-family:var(--mono); font-size:.86em}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky; top:0; z-index:50; background:var(--bg);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:1rem;
+  padding:.75rem 1.25rem; min-height:3.75rem;
+}
+.brand{display:flex; align-items:center; gap:.6rem; font-weight:650; letter-spacing:-.01em}
+.brand .dot{width:.7rem; height:.7rem; border-radius:50%; background:var(--accent); flex:none}
+.brand .sub{color:var(--fg-muted); font-weight:450; font-size:.85rem}
+header.top .spacer{flex:1}
+.hbtn{
+  border:1px solid var(--border-strong); background:var(--bg-alt); color:var(--fg);
+  border-radius:.4rem; padding:.35rem .7rem; font-size:.8rem; cursor:pointer;
+  font-family:var(--sans); white-space:nowrap;
+}
+.hbtn:hover{border-color:var(--accent); color:var(--accent)}
+#navtoggle{display:none}
+
+/* ---------- layout ---------- */
+.layout{display:grid; grid-template-columns:17rem minmax(0,1fr); gap:0; max-width:105rem; margin:0 auto}
+aside{
+  border-right:1px solid var(--border); background:var(--bg-sidebar);
+  position:sticky; top:3.75rem; height:calc(100vh - 3.75rem); overflow-y:auto;
+  padding:1.5rem 1rem 3rem;
+}
+aside .navgroup{margin-bottom:1.4rem}
+aside .navtitle{
+  font-size:.7rem; text-transform:uppercase; letter-spacing:.09em;
+  color:var(--fg-muted); font-weight:700; margin:0 0 .5rem .5rem;
+}
+aside ul{list-style:none; margin:0; padding:0}
+aside li a{
+  display:block; padding:.3rem .55rem; border-radius:.35rem; color:var(--fg);
+  font-size:.875rem; border-left:2px solid transparent;
+}
+aside li a code{font-size:.8rem}
+aside li a:hover{background:var(--accent-soft); color:var(--accent); text-decoration:none}
+aside li a.active{background:var(--accent-soft); color:var(--accent); border-left-color:var(--accent); font-weight:600}
+.searchwrap{margin-bottom:1.2rem}
+#search{
+  width:100%; padding:.45rem .6rem; border:1px solid var(--border-strong); border-radius:.4rem;
+  background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:.85rem;
+}
+#search:focus{outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent)}
+
+main{padding:2.5rem 3rem 6rem; min-width:0; max-width:64rem}
+.crumbs{font-size:.8rem; color:var(--fg-muted); margin-bottom:.75rem}
+.crumbs span{margin:0 .35rem}
+h1{font-size:2.15rem; line-height:1.2; letter-spacing:-.02em; margin:0 0 .6rem}
+.tagline{color:var(--fg-muted); font-size:1.02rem; margin:0 0 1.5rem; max-width:52rem}
+.srcline{
+  font-size:.82rem; color:var(--fg-muted); border:1px solid var(--border);
+  background:var(--bg-alt); border-radius:.5rem; padding:.6rem .85rem; margin-bottom:2.25rem;
+  overflow-wrap:anywhere;
+}
+.srcline p{margin:0}
+.srcline p + p{margin-top:.45rem}
+.srcline ul{margin:.25rem 0 0; padding-left:1.2rem}
+h2{
+  font-size:1.5rem; letter-spacing:-.015em; margin:3rem 0 .85rem;
+  padding-bottom:.4rem; border-bottom:1px solid var(--border); scroll-margin-top:5rem;
+}
+h3{font-size:1.1rem; margin:2rem 0 .5rem; letter-spacing:-.01em; scroll-margin-top:5rem;
+   font-family:var(--mono); font-weight:650}
+h3.exh{font-family:var(--sans)}
+h4{font-size:.98rem; margin:1.5rem 0 .4rem; font-family:var(--mono); font-weight:650}
+.subtag{
+  font-family:var(--sans); font-size:.7rem; font-weight:600; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--fg-muted); background:var(--neutral-bg);
+  border-radius:.3rem; padding:.1rem .4rem; margin-left:.4rem; vertical-align:middle;
+}
+.hlink{opacity:0; margin-left:.4rem; color:var(--fg-muted); font-weight:400}
+h2:hover .hlink, h3:hover .hlink{opacity:1}
+p{margin:0 0 1rem}
+.lede{color:var(--fg-muted); max-width:52rem}
+.keynote{font-size:.9rem; color:var(--fg-muted); max-width:56rem}
+ol.steps{padding-left:1.2rem; max-width:52rem}
+ol.steps li{margin-bottom:.5rem}
+
+/* ---------- meta strip ---------- */
+.meta{
+  display:flex; flex-wrap:wrap; gap:.5rem 2rem; background:var(--bg-alt);
+  border:1px solid var(--border); border-radius:.5rem; padding:.7rem .9rem;
+  font-size:.85rem; margin:0 0 1rem;
+}
+.metalabel{
+  display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--fg-muted); font-weight:700; margin-bottom:.15rem;
+}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto; border:1px solid var(--border); border-radius:.5rem; margin:0 0 1.25rem}
+table.attr{border-collapse:collapse; width:100%; font-size:.875rem; min-width:46rem}
+table.attr th{
+  text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--fg-muted); font-weight:700; background:var(--bg-alt);
+  padding:.55rem .8rem; border-bottom:1px solid var(--border); white-space:nowrap;
+}
+table.attr td{padding:.55rem .8rem; border-bottom:1px solid var(--border); vertical-align:top}
+table.attr.catalog{min-width:80rem}
+table.catalog td:last-child{min-width:20rem}
+table.attr tr:last-child td{border-bottom:none}
+table.attr tbody tr:hover{background:var(--bg-alt)}
+.c-name{white-space:nowrap}
+.c-name code{background:var(--chip-bg); color:var(--chip-fg); padding:.1rem .35rem; border-radius:.25rem}
+.c-type{white-space:nowrap; color:var(--fg-muted)}
+.c-ndfc{white-space:nowrap}
+.c-ndfc code{color:var(--accent-2)}
+.c-man{white-space:nowrap}
+.man{font-size:.74rem; font-weight:700; padding:.1rem .45rem; border-radius:.75rem}
+.man.yes{color:var(--ok); background:var(--ok-bg)}
+.man.no{color:var(--neutral); background:var(--neutral-bg)}
+.dash{color:var(--fg-muted)}
+.chips{display:flex; flex-wrap:wrap; gap:.25rem; max-width:34rem}
+code.enum{background:var(--chip-bg); color:var(--chip-fg); padding:.05rem .3rem; border-radius:.25rem; font-size:.78rem}
+.tag{
+  display:inline-block; font-size:.68rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.05em; padding:.08rem .38rem; border-radius:.25rem; margin-right:.3rem;
+  margin-bottom:.25rem;
+}
+.tag-csv{color:var(--caution); background:var(--caution-bg)}
+.tag-list{color:var(--note); background:var(--note-bg)}
+.tag-nested{color:var(--tip); background:var(--tip-bg)}
+details.enumbox summary{
+  cursor:pointer; font-size:.8rem; color:var(--accent); list-style:none; user-select:none;
+}
+details.enumbox summary::-webkit-details-marker{display:none}
+details.enumbox summary::before{content:"\25B8 "; display:inline-block; transition:transform .15s}
+details.enumbox[open] summary::before{transform:rotate(90deg)}
+details.enumbox[open] summary{margin-bottom:.35rem}
+
+.fdesc{display:block; white-space:normal; color:var(--fg-muted); font-size:.78rem;
+  line-height:1.45; margin-top:.3rem; max-width:20rem}
+.fdesc b{color:var(--fg); font-weight:600}
+.fdesc code{font-size:.74rem}
+.man.cond{color:var(--caution); background:var(--caution-bg)}
+.cexpr{display:block; white-space:normal; font-size:.72rem; color:var(--fg-muted); margin-top:.25rem;
+  max-width:12rem; overflow-wrap:anywhere}
+table.attr td.c-type{white-space:normal; overflow-wrap:anywhere; min-width:6rem}
+table.attr td.c-name, table.attr td.c-ndfc{white-space:normal}
+.rng{display:block; font-size:.78rem; color:var(--fg-muted); margin-top:.15rem}
+code.rx{font-size:.74rem; overflow-wrap:anywhere; white-space:normal}
+.c-def code{background:var(--chip-bg); color:var(--chip-fg); padding:.05rem .3rem; border-radius:.25rem}
+.tag-internal{color:var(--neutral); background:var(--neutral-bg)}
+.tag-struct{color:var(--tip); background:var(--tip-bg)}
+
+/* ---------- callouts ---------- */
+.callout{border:1px solid var(--border); border-left-width:3px; border-radius:.4rem;
+  padding:.8rem 1rem .1rem; margin:0 0 1.25rem; max-width:56rem; font-size:.9rem}
+.callout .ct{font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.07em;
+  margin:0 0 .35rem}
+.callout.note{border-left-color:var(--note); background:var(--note-bg)}
+.callout.note .ct{color:var(--note)}
+.callout.tip{border-left-color:var(--tip); background:var(--tip-bg)}
+.callout.tip .ct{color:var(--tip)}
+.callout.caution{border-left-color:var(--caution); background:var(--caution-bg)}
+.callout.caution .ct{color:var(--caution)}
+
+/* ---------- code ---------- */
+figure.code{margin:0 0 1.5rem; border:1px solid var(--border); border-radius:.5rem; overflow:hidden}
+figure.code figcaption{
+  background:var(--bg-alt); border-bottom:1px solid var(--border); padding:.4rem .8rem;
+  font-family:var(--mono); font-size:.76rem; color:var(--fg-muted);
+}
+figure.code pre{margin:0; padding:.9rem 1rem; overflow-x:auto; background:var(--bg-code)}
+figure.code code{font-size:.8rem; line-height:1.55; white-space:pre; color:var(--fg)}
+
+/* ---------- template sections ---------- */
+section.tmpl{margin-top:3rem; scroll-margin-top:5rem}
+details.tmpl{
+  margin-top:1rem; border:1px solid var(--border); border-radius:.6rem;
+  background:var(--bg); scroll-margin-top:5rem; overflow:hidden;
+}
+details.tmpl > summary{
+  cursor:pointer; list-style:none; padding:.9rem 1.1rem; display:flex; align-items:center;
+  gap:.7rem; background:var(--bg-alt); user-select:none;
+}
+details.tmpl > summary::-webkit-details-marker{display:none}
+details.tmpl > summary::before{
+  content:"\25B8"; color:var(--fg-muted); transition:transform .15s; flex:none; font-size:.8rem;
+}
+details.tmpl[open] > summary::before{transform:rotate(90deg)}
+details.tmpl[open] > summary{border-bottom:1px solid var(--border)}
+details.tmpl > summary:hover{background:var(--accent-soft)}
+summary .sname{font-family:var(--mono); font-weight:650; font-size:1rem}
+summary .scount{
+  font-size:.72rem; color:var(--fg-muted); background:var(--neutral-bg);
+  padding:.1rem .45rem; border-radius:.75rem; font-weight:600;
+}
+summary .sdesc{color:var(--fg-muted); font-size:.85rem; flex:1; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.dbody{padding:1.1rem 1.25rem .5rem}
+.dbody h3:first-of-type{margin-top:.5rem}
+.dbody h3.sth{margin-top:2rem}
+.hidden{display:none !important}
+
+footer{
+  border-top:1px solid var(--border); margin-top:4rem; padding-top:1.25rem;
+  font-size:.82rem; color:var(--fg-muted);
+}
+
+@media (max-width:1000px){
+  #navtoggle{display:inline-block}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside{
+    position:fixed; top:3.75rem; left:0; width:min(20rem,85vw); z-index:40;
+    transform:translateX(-101%); transition:transform .2s; box-shadow:0 0 2rem rgba(0,0,0,.18);
+  }
+  aside.open{transform:translateX(0)}
+  main{padding:1.75rem 1rem 4rem}
+  h1{font-size:1.7rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="hbtn" id="navtoggle" aria-label="Toggle navigation">&#9776;</button>
+  <div class="brand"><span class="dot"></span>Network as Code
+    <span class="sub">&nbsp;/ VXLAN / Policy / @@BRAND@@</span></div>
+  <div class="spacer"></div>
+  @@HEADER_ACTIONS@@
+  <button class="hbtn" id="themetoggle" aria-label="Toggle colour theme">Theme</button>
+</header>
+
+<div class="layout">
+<aside id="sidebar">
+  <div class="searchwrap"><input id="search" type="search" placeholder="@@SEARCH_LABEL@@&hellip;"
+    aria-label="@@SEARCH_LABEL@@"></div>
+  <div class="navgroup">
+    <p class="navtitle">On this page</p>
+    <ul id="pagenav">@@PAGENAV@@</ul>
+  </div>
+  <div class="navgroup">
+    <p class="navtitle">@@NAV_KIND@@ (@@N_TEMPLATES@@)</p>
+    <ul id="tmplnav">@@TMPLNAV@@</ul>
+  </div>
+</aside>
+
+<main>
+@@MAIN@@
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('pjp-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var tb=document.getElementById('themetoggle');
+  if(tb) tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur) cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light';
+    var next = cur==='dark' ? 'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('pjp-theme',next);}catch(e){}
+  });
+
+  var nt=document.getElementById('navtoggle'), side=document.getElementById('sidebar');
+  if(nt) nt.addEventListener('click',function(){ side.classList.toggle('open'); });
+
+  // sidebar filter
+  var s=document.getElementById('search');
+  if(s) s.addEventListener('input',function(){
+    var q=s.value.trim().toLowerCase();
+    document.querySelectorAll('#tmplnav li').forEach(function(li){
+      li.classList.toggle('hidden', q && li.textContent.toLowerCase().indexOf(q)===-1);
+    });
+  });
+
+  // ---------- anchor navigation ----------
+  // Done explicitly rather than by the browser's default hash jump: a target may be
+  // inside a closed <details>, and opening it changes the page height. If the jump
+  // happens first, the layout shifts underneath and you land on the wrong section.
+  // So: open the ancestors, let layout settle, measure, then scroll.
+  var hdr=document.querySelector('header.top');
+  function headerH(){ return (hdr ? hdr.offsetHeight : 60) + 14; }
+
+  var links={}, targets=[];
+  document.querySelectorAll('#tmplnav a, #pagenav a').forEach(function(a){
+    var id=a.getAttribute('href').slice(1);
+    links[id]=a;
+    var el=document.getElementById(id);
+    if(el) targets.push({id:id, el:el});
+  });
+
+  function setActive(id){
+    Object.keys(links).forEach(function(k){ links[k].classList.remove('active'); });
+    if(links[id]) links[id].classList.add('active');
+  }
+
+  function openAncestors(el){
+    var p=el;
+    while(p && p!==document.body){
+      if(p.tagName==='DETAILS' && !p.open) p.open=true;
+      p=p.parentElement;
+    }
+  }
+
+  var lock=0;
+  function goTo(id, smooth){
+    var el=document.getElementById(id);
+    if(!el) return false;
+    openAncestors(el);
+    lock=Date.now()+700;            // keep the scroll spy quiet while we move
+    setActive(id);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        var top=el.getBoundingClientRect().top + window.pageYOffset - headerH();
+        try{
+          window.scrollTo({top:Math.max(0,top), behavior: smooth ? 'smooth':'auto'});
+        }catch(e){ window.scrollTo(0, Math.max(0,top)); }
+      });
+    });
+    return true;
+  }
+
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(!id || !document.getElementById(id)) return;
+    ev.preventDefault();
+    goTo(id, true);
+    if(history.replaceState) history.replaceState(null,'','#'+id);
+    else location.hash=id;
+    if(side) side.classList.remove('open');
+  });
+
+  // ---------- scroll spy ----------
+  // Position based rather than IntersectionObserver, so collapsed sections
+  // (which are only a row tall) still resolve to the right nav entry.
+  var ticking=false;
+  function spy(){
+    ticking=false;
+    if(Date.now()<lock) return;
+    var line=headerH()+4, cur=null;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i].el.getBoundingClientRect().top<=line) cur=targets[i].id; else break;
+    }
+    if(window.pageYOffset + window.innerHeight >= document.body.scrollHeight-2)
+      cur=targets.length ? targets[targets.length-1].id : cur;
+    if(cur) setActive(cur);
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ ticking=true; requestAnimationFrame(spy); }
+  },{passive:true});
+  window.addEventListener('resize',spy);
+
+  // ---------- expand / collapse all ----------
+  var ea=document.getElementById('expandall');
+  if(ea) ea.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.tmpl');
+    var anyClosed=Array.prototype.some.call(ds,function(d){return !d.open;});
+    // keep whatever section is currently in view pinned while the page grows/shrinks
+    var anchor=null, line=headerH()+4;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i].el.getBoundingClientRect().top<=line) anchor=targets[i].id; else break;
+    }
+    ds.forEach(function(d){ d.open=anyClosed; });
+    ea.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+    if(anchor) goTo(anchor,false);
+  });
+
+  // ---------- hash on load / back-forward ----------
+  function fromHash(smooth){
+    if(!location.hash) return;
+    var id=decodeURIComponent(location.hash.slice(1));
+    goTo(id, !!smooth);
+  }
+  window.addEventListener('hashchange',function(){ fromHash(false); });
+  window.addEventListener('load',function(){ fromHash(false); spy(); });
+  fromHash(false);
+  spy();
+})();
+</script>
+</body>
+</html>

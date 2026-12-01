@@ -34,12 +34,21 @@ tests/         deterministic tests importing nd/ directly (no live ND, no LLM)
 ```bash
 cd nd-live-mcp
 uv venv --python 3.12
-uv pip install -e ".[dev]"
+uv sync --frozen --extra dev          # exact versions from uv.lock
+uv pip install yamale                 # only for the template scripts in scripts/
 cp .env.example .env   # then fill in ND_HOST / ND_USERNAME / ND_PASSWORD
 ```
 
-Credentials are read from `ND_*` environment variables — never from tool arguments or chat. Prefer
-an OS keychain that populates the environment over a plaintext `.env`.
+Credentials are read from `ND_*` environment variables — never from tool arguments or chat.
+`server.py` also loads the gitignored `nd-live-mcp/.env` at startup to fill any `ND_*` value
+that is not already set, so MCP client configs need no credentials. Prefer an OS keychain that
+populates the environment over a plaintext `.env` outside a lab. The scripts read the
+environment only: `set -a; . ./.env; set +a` before running them.
+
+If the server dies with `dyld: Library not loaded: @rpath/libpython3.12.dylib`, the interpreter
+the venv was built from has been removed (e.g. a uv-managed Python was cleaned up). Rebuild the
+venv with the commands above. If `uv` itself is missing, install it with `brew install uv`, or
+run it from a throwaway venv: `python3 -m venv /tmp/uvboot && /tmp/uvboot/bin/pip install uv`.
 
 ## Run the tests (no live ND needed)
 
@@ -55,29 +64,32 @@ uv run server.py        # stdio transport (default)
 
 ## Register with VS Code / Copilot or Claude Code
 
-Add to the workspace `.vscode/mcp.json` (Copilot) and/or `.mcp.json` (Claude Code) with
-**auto-start off**, then Start it only when doing ND ops:
+The workspace `.vscode/mcp.json` launches the venv interpreter directly, with absolute paths, so
+it works whatever directory the client starts in:
 
 ```jsonc
 {
   "servers": {
     "nd-live": {
       "type": "stdio",
-      "command": "uv",
-      "args": ["run", "server.py"],
-      "cwd": "${workspaceFolder}/nd-live-mcp",
-      "env": {
-        "ND_HOST": "https://my-nd.example.com",
-        "ND_DOMAIN": "local",
-        "ND_USERNAME": "admin"
-      }
+      "command": "${workspaceFolder}/nd-live-mcp/.venv/bin/python",
+      "args": ["${workspaceFolder}/nd-live-mcp/server.py"],
+      "cwd": "${workspaceFolder}/nd-live-mcp"
     }
   }
 }
 ```
 
-Set `ND_PASSWORD` via your shell/keychain, not in the JSON. Enable/disable per session from the
+The Copilot harness receives this definition through VS Code's editor forwarding, which does
+**not** carry `envFile` or `${input:...}` prompts. That is why the server reads `.env` itself
+rather than relying on the client. Anything set in a client `env` block still wins over `.env`.
+After fixing the venv or changing `.env`, restart the server (**MCP: List Servers → nd-live →
+Restart**) or start a new chat so the tools are rediscovered. Enable/disable per session from the
 Tools picker, or Start/Stop the server to control its context cost.
+
+Claude Code reads the workspace `.mcp.json` instead. Its `nd-live` entry runs `uv run server.py`,
+which needs `uv` on `PATH`. Any `ND_*` placeholders in its `env` block override `.env`, so remove
+them to use the local credentials.
 
 ## Tools
 
@@ -90,6 +102,13 @@ Tools picker, or Start/Stop the server to control its context cost.
 | `nd_list_vrfs` / `nd_get_vrf` | VRFs (Manage) |
 | `nd_list_networks` / `nd_get_network` | Networks (Manage) |
 | `nd_list_templates` / `nd_get_template` | Embedded template library (Manage) |
+
+`nd_list_templates` turns a plain `name_filter` (e.g. `acl`) into the Lucene filter
+`name:*acl*`; ND 4.3 rejects bare terms with HTTP 400 "Missing filter operator". A value that
+already contains `:` (e.g. `name:ip_acl`) is passed through unchanged.
+
+Template-analysis scripts that reuse this client (JSON-encoded parameter scan, Yamale proposal,
+registry drift, HTML reference) are described in [`scripts/README.md`](scripts/README.md).
 
 ## Confirm at integration
 
